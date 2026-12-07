@@ -16,6 +16,9 @@ const Navbar = () => {
                     <Link href="/transactions">Transactions</Link>
                 </li>
                 <li>
+                    <Link href="/calendar">Calendar</Link>
+                </li>
+                <li>
                     <Link href="/analyzespending">Analyze Spendings</Link>
                 </li>
                 <li>
