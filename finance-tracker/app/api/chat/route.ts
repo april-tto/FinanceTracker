@@ -6,13 +6,23 @@ import { sampleTransactions } from "../data/sampleTransactions";
 export async function POST(request: Request) {
   const body = await request.json();
 
+  // turn the last few chat messages into text so the AI remembers what we talked about
+  let history = "";
+  if (body.history) {
+    for (let i = 0; i < body.history.length; i++) {
+      const message = body.history[i];
+      history = history + message.sender + ": " + message.text + "\n";
+    }
+  }
+
   // the message we send to the AI
   const prompt =
     "You are a financial advisor in a Finance Tracker app. Give short and simple advice (under 120 words). " +
     "Write in plain text without markdown symbols like ** or #. " +
     "If the question is not about money, politely say you can only help with finances. " +
     "These are the user's transactions: " + JSON.stringify(sampleTransactions) +
-    " The user's question is: " + body.question;
+    "\n\nConversation so far:\n" + history +
+    "\nThe user's new question is: " + body.question;
 
   try {
     const response = await fetch(

@@ -1,6 +1,6 @@
 "use client"; // needed because this page uses useState (it runs in the browser)
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./askadvice.css";
 
 export default function AskAdvice() {
@@ -14,6 +14,14 @@ export default function AskAdvice() {
 
   // true while we wait for the answer
   const [loading, setLoading] = useState(false);
+
+  // points to an empty div at the bottom of the chat box
+  const bottomOfChat = useRef<HTMLDivElement>(null);
+
+  // every time a new message appears, scroll down to the newest one
+  useEffect(() => {
+    bottomOfChat.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
 
   // runs when the user clicks Send (or a question button)
   async function sendMessage(question: string) {
@@ -33,7 +41,8 @@ export default function AskAdvice() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: question }),
+        // also send the last 6 messages so the bot remembers the conversation
+        body: JSON.stringify({ question: question, history: messages.slice(-6) }),
       });
       const data = await response.json();
 
@@ -60,14 +69,16 @@ export default function AskAdvice() {
         ))}
 
         {loading && <div className="message bot-message">Thinking...</div>}
+
+        <div ref={bottomOfChat}></div>
       </div>
 
       {/* example questions */}
       <div className="suggestions">
-        <button onClick={() => sendMessage("How much did I spend?")}>How much did I spend?</button>
-        <button onClick={() => sendMessage("How much should I save?")}>How much should I save?</button>
-        <button onClick={() => sendMessage("Are my subscriptions too much?")}>Are my subscriptions too much?</button>
-        <button onClick={() => sendMessage("Make me a budget")}>Make me a budget</button>
+        <button onClick={() => sendMessage("How much did I spend?")} disabled={loading}>How much did I spend?</button>
+        <button onClick={() => sendMessage("How much should I save?")} disabled={loading}>How much should I save?</button>
+        <button onClick={() => sendMessage("Are my subscriptions too much?")} disabled={loading}>Are my subscriptions too much?</button>
+        <button onClick={() => sendMessage("Make me a budget")} disabled={loading}>Make me a budget</button>
       </div>
 
       {/* input box and send button (a form so pressing Enter also sends) */}
