@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
 
 interface Transaction {
   id: number;
@@ -74,6 +74,33 @@ export default function AnalyzeSpendingPage() {
                 ))}
               </Bar>
             </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+            {/* Pie Chart Section */}
+      <div style={{ marginBottom: '40px', padding: '20px', backgroundColor: '#fff', borderRadius: '10px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+        <h2 style={{ fontSize: '22px', fontWeight: 'bold', marginBottom: '20px' }}>Spending Distribution</h2>
+        <div style={{ width: '100%', height: 300, display: 'flex', justifyContent: 'center' }}>
+          <ResponsiveContainer>
+            <PieChart>
+              <Pie
+                data={categoryTotals}
+                dataKey="total"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={100}
+                fill="#8884d8"
+                label
+              >
+                {categoryTotals.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip formatter={(value: number) => `$${value.toFixed(2)}`} />
+              <Legend />
+            </PieChart>
           </ResponsiveContainer>
         </div>
       </div>
