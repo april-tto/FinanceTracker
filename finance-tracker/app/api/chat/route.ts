@@ -25,13 +25,20 @@ export async function POST(request: Request) {
     "\nThe user's new question is: " + body.question;
 
   try {
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    console.log("Key loaded?", Boolean(apiKey), "Starts with:", apiKey?.slice(0, 4), "Length:", apiKey?.length);
+
+    if (!apiKey) {
+      return Response.json({ answer: "Server error: GEMINI_API_KEY is not loaded from .env.local" });
+    }
+
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": "" + process.env.GEMINI_API_KEY, // our key from .env.local
+          "x-goog-api-key": "" + apiKey,
         },
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
         signal: AbortSignal.timeout(60000), // stop waiting after 60 seconds
